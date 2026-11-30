@@ -293,7 +293,7 @@ img,textarea{ max-width:100%; }
   <h2 class="reveal">Once again... <br> Happy Birthday</h2>
   <p class="sub reveal">May! this year give you back all the happiness you give to others. 🤍</p>
   <button class="btn reveal" id="finale">Light up the sky 🎆</button><br>
-  <button class="btn ghost" onclick="scrollTo(0,0)">Relive it again ↑</button>
+  <button class="btn ghost" onclick="location.reload()">Relive it again ↑</button>
 </section>
 </main>
 
@@ -350,7 +350,7 @@ for(let i=0;i<70;i++){
   $("particles").appendChild(s);
 }
 for(let i=0;i<18;i++){
-  const s=make("div","float",["❤️","✨","🌸","💫","🤍","🎈","🧁"][i%7]);
+  const s=make("div","float",["❤️","✨","🌸","💫","💝","🎈","💌"][i%7]);
   s.style.cssText=`left:${rand(0,100)}vw;font-size:${rand(12,30)}px;animation-duration:${rand(15,32)}s;animation-delay:${rand(-25,0)}s`;
   $("particles").appendChild(s);
 }
@@ -490,7 +490,7 @@ $("envelope").onkeydown=e=>{ if(e.key==="Enter"||e.key===" "){e.preventDefault()
 
 const WISH_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzJ_SfLH6LBO4MYaZi3dxqU48wpGZu4LBj60wSlyemcAW5Yexznycf_ymEkATt-YuSV0Q/exec";
 
-$("release").onclick = async () => {
+$("release").onclick = () => {
   const w = $("wish");
   const wish = w.value.trim();
   const button = $("release");
@@ -505,39 +505,37 @@ $("release").onclick = async () => {
     return;
   }
 
-  button.disabled = true;
-  button.textContent = "Sending your wish...";
-
-  try {
-    await fetch(WISH_SCRIPT_URL, {
-      method: "POST",
-      mode: "no-cors",
-      headers: {
-        "Content-Type": "application/x-www-form-urlencoded"
-      },
-      body: new URLSearchParams({ wish })
-    });
-
-    const l = make("div", "lantern", "🏮");
-    document.body.appendChild(l);
-    setTimeout(() => l.remove(), 5000);
-
-    w.value = "";
-    w.placeholder = "Your wish has been sent! 💝";
-    button.textContent = "Wish sent successfully! 💗";
-
-    setTimeout(() => {
-      button.textContent = "Release my wish ✨";
-      button.disabled = false;
-    }, 4000);
-
-    setTimeout(() => fireworks(3), 3000);
-
-  } catch (error) {
+  // Wish background mein jayegi, wait nahi karna
+  fetch(WISH_SCRIPT_URL, {
+    method: "POST",
+    mode: "no-cors",
+    keepalive: true,
+    headers: {
+      "Content-Type": "application/x-www-form-urlencoded"
+    },
+    body: new URLSearchParams({ wish })
+  }).catch(() => {
+    w.value = w.value ? wish + "\n" + w.value : wish;
     button.textContent = "Try again ✨";
     button.disabled = false;
-    alert("Something went wrong. Please try again.");
-  }
+    alert("Wish send nahi hui. Internet check karke dobara try karo.");
+  });
+
+  // Success animation turant
+  button.disabled = true;
+  button.textContent = "Wish sent successfully! 💗";
+  w.value = "";
+  w.placeholder = "Your wish has been sent! 💝";
+
+  const l = make("div", "lantern", "🏮");
+  document.body.appendChild(l);
+  setTimeout(() => l.remove(), 5000);
+  setTimeout(() => fireworks(3), 3000);
+
+  setTimeout(() => {
+    button.textContent = "Release my wish ✨";
+    button.disabled = false;
+  }, 2000);
 };
 $("finale").onclick=()=>fireworks(12);
 
